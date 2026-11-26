@@ -1,0 +1,14 @@
+python-dotenv>=1.0.0
+requests>=2.31.0
+notebooklm-py>=0.8.1
+fastapi>=0.110.0
+uvicorn>=0.28.0
+pydantic>=2.6.0
+qrcode>=8.0
+pillow>=9.0.0
+reportlab>=4.0.0
+imageio>=2.34.0
+imageio-ffmpeg>=0.5.1
+edge-tts>=6.1.0
+gTTS>=2.5.0
+numpy>=1.26.0

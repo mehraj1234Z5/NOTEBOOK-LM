@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NotebookLM AI Assistant Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css?v=3.0">
+</head>
+<body>
+  <div class="app-container" id="app-root">
+    
+    <!-- LEFT SIDEBAR: Notebooks Explorer -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/>
+              <path d="M6 6h10"/>
+              <path d="M6 10h10"/>
+              <path d="M6 14h6"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h2>NotebookLM</h2>
+            <span class="brand-badge">AI Studio</span>
+          </div>
+        </div>
+        <div class="status-indicator-pill" id="conn-status" title="System Connection Status">
+          <span class="status-dot"></span>
+          <span class="status-label" id="conn-text">Connecting...</span>
+        </div>
+      </div>
+
+      <div class="sidebar-actions">
+        <button class="btn btn-primary btn-block" id="btn-create-nb-modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+          <span>New Notebook</span>
+        </button>
+        <button class="btn btn-whatsapp btn-block" id="btn-open-wa-modal" onclick="window.openWhatsAppModal()" title="Connect WhatsApp Assistant" style="background: linear-gradient(135deg, #25D366 0%, #128C7E 100%) !important; color: #ffffff !important; border: 1px solid rgba(255, 255, 255, 0.2) !important; cursor: pointer !important;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="color: #ffffff; fill: #ffffff;">
+            <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zm.01 1.67c2.2 0 4.26.86 5.82 2.42a8.225 8.225 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.24 8.24-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.196 8.196 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24zm4.52 11.66c-.25-.13-1.47-.72-1.7-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.06-.39-2.03-1.25-.75-.67-1.26-1.5-1.41-1.75-.15-.25-.02-.39.11-.51.11-.11.25-.29.38-.44.13-.14.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.13-.56-1.35-.77-1.85-.2-.49-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1 0 1.24.9 2.44 1.03 2.61.13.17 1.77 2.7 4.29 3.78.6.26 1.07.41 1.43.53.6.19 1.15.16 1.58.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.15-1.18-.06-.1-.23-.17-.48-.29z"/>
+          </svg>
+          <span style="color: #ffffff !important; font-weight: 600;">WhatsApp Connect</span>
+        </button>
+      </div>
+
+      <div class="search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/>
+          <path d="m21 21-4.3-4.3"/>
+        </svg>
+        <input type="text" id="nb-search-input" placeholder="Search notebooks... (Ctrl+K)">
+      </div>
+
+      <div class="notebooks-list-container">
+        <div class="section-label">
+          <span>YOUR NOTEBOOKS</span>
+          <button class="btn-icon" id="btn-refresh-notebooks" title="Refresh Notebooks">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+              <path d="M16 21h5v-5"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="notebooks-list" id="notebooks-list">
+          <div class="loading-placeholder">Loading notebooks...</div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="model-info">
+          <span class="model-label">Parser Engine</span>
+          <span class="model-name" id="current-llm-name">OpenRouter Auto</span>
+        </div>
+        <button class="btn-icon" id="btn-toggle-demo" title="Run Automated Demo">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="5 3 19 12 5 21 5 3"/>
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- CENTER PANEL: Interactive Chat Surface -->
+    <main class="main-chat-panel">
+      <header class="chat-header">
+        <div class="chat-header-info">
+          <div class="active-nb-badge" id="active-nb-badge">
+            <span class="badge-icon">📚</span>
+            <span class="active-nb-title" id="active-nb-title">Global Assistant</span>
+          </div>
+          <p class="active-nb-subtitle" id="active-nb-subtitle">Type natural language commands or ask questions across sources</p>
+        </div>
+        
+        <div class="chat-header-actions">
+          <button class="btn btn-secondary btn-sm" id="btn-quick-summarize" title="Summarize active notebook">
+            <span>✨ Summarize</span>
+          </button>
+          <button class="btn btn-secondary btn-sm" id="btn-quick-add-source" title="Add source">
+            <span>➕ Add Source</span>
+          </button>
+          <button class="btn btn-secondary btn-sm" id="btn-quick-generate" title="Generate Artifact">
+            <span>🎨 Generate</span>
+          </button>
+          <button class="btn btn-sm btn-whatsapp" id="btn-quick-wa" onclick="window.openWhatsAppModal()" title="Connect via WhatsApp">
+            <span>💬 WhatsApp</span>
+          </button>
+          <button class="btn btn-icon" id="btn-toggle-inspector" title="Toggle Inspector Panel">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect width="18" height="18" x="3" y="3" rx="2"/>
+              <path d="M15 3v18"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Chat Messages Container -->
+      <div class="chat-messages" id="chat-messages">
+        <!-- Welcome banner -->
+        <div class="welcome-card" id="welcome-card">
+          <div class="welcome-icon">⚡</div>
+          <h3>NotebookLM Natural Language Assistant</h3>
+          <p>Control Google NotebookLM directly through conversational commands powered by OpenRouter LLMs and pattern fallbacks.</p>
+          
+          <div class="suggested-prompts-grid">
+            <div class="prompt-chip" data-prompt="Show my notebooks">
+              <span class="chip-icon">📋</span>
+              <span>"Show my notebooks"</span>
+            </div>
+            <div class="prompt-chip" data-prompt="Create a notebook called Deep Learning">
+              <span class="chip-icon">➕</span>
+              <span>"Create a notebook called Deep Learning"</span>
+            </div>
+            <div class="prompt-chip" data-prompt="Add https://en.wikipedia.org/wiki/Artificial_intelligence to Health Research">
+              <span class="chip-icon">🌐</span>
+              <span>"Add Wikipedia AI to notebook"</span>
+            </div>
+            <div class="prompt-chip" data-prompt="Summarize the key points in Health Research">
+              <span class="chip-icon">✨</span>
+              <span>"Summarize the key points"</span>
+            </div>
+            <div class="prompt-chip" data-prompt="Generate a quiz for Health Research">
+              <span class="chip-icon">🎯</span>
+              <span>"Generate a study quiz"</span>
+            </div>
+            <div class="prompt-chip" data-prompt="help">
+              <span class="chip-icon">💡</span>
+              <span>"Show available commands"</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Action Pills Row -->
+      <div class="quick-pills-row" id="quick-pills">
+        <span class="pills-label">Quick Suggestions:</span>
+        <button class="pill-btn" data-action="list_notebooks">List Notebooks</button>
+        <button class="pill-btn" data-action="summarize">Summarize Active</button>
+        <button class="pill-btn" data-action="list_sources">List Sources</button>
+        <button class="pill-btn" data-action="generate_report">Create Report</button>
+        <button class="pill-btn" data-action="generate_quiz">Create Quiz</button>
+        <button class="pill-btn" data-action="help">Command Guide</button>
+      </div>
+
+      <!-- Chat Input Bar -->
+      <div class="chat-input-container">
+        <form class="chat-form" id="chat-form">
+          <div class="input-wrapper">
+            <textarea 
+              id="chat-input" 
+              rows="1" 
+              placeholder="Ask a question or enter a command (e.g., 'Summarize sources in Machine Learning')..." 
+              autofocus
+            ></textarea>
+            <button type="submit" class="btn-send" id="btn-send" title="Send message (Enter)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="m22 2-7 20-4-9-9-4Z"/>
+                <path d="M22 2 11 13"/>
+              </svg>
+            </button>
+          </div>
+        </form>
+        <div class="input-meta">
+          <span>Press <strong>Enter</strong> to send, <strong>Shift+Enter</strong> for newline</span>
+          <span id="active-parser-indicator">AI Ready</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- RIGHT PANEL: Inspector & Tools -->
+    <aside class="inspector-panel" id="inspector-panel">
+      <div class="inspector-header">
+        <div class="inspector-tabs">
+          <button class="tab-btn active" data-tab="tab-sources">Sources <span class="tab-counter" id="sources-counter">0</span></button>
+          <button class="tab-btn" data-tab="tab-artifacts">Artifacts</button>
+          <button class="tab-btn" data-tab="tab-downloads">Outputs</button>
+        </div>
+      </div>
+
+      <div class="inspector-body">
+        
+        <!-- TAB 1: SOURCES -->
+        <div class="tab-content active" id="tab-sources">
+          <div class="inspector-section">
+            <div class="section-title-row">
+              <h4>Add New Source</h4>
+            </div>
+            
+            <div class="add-source-card">
+              <div class="source-type-selector">
+                <button class="type-btn active" data-type="url">URL / Web</button>
+                <button class="type-btn" data-type="youtube">YouTube</button>
+                <button class="type-btn" data-type="text">Note Text</button>
+                <button class="type-btn" data-type="file">Upload File</button>
+              </div>
+
+              <form id="add-source-form" class="source-input-form">
+                <div class="form-group" id="url-group">
+                  <input type="text" id="source-url-input" class="form-control" placeholder="https://en.wikipedia.org/wiki/..." required>
+                </div>
+
+                <div class="form-group hidden" id="text-group">
+                  <textarea id="source-text-input" class="form-control" rows="3" placeholder="Paste research text, notes, or articles here..."></textarea>
+                </div>
+
+                <div class="form-group hidden" id="file-group">
+                  <input type="file" id="source-file-input" class="form-control file-control" accept=".pdf,.txt,.md,.docx">
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-sm btn-block" id="btn-submit-source">
+                  <span>Add to Active Notebook</span>
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <div class="inspector-section">
+            <div class="section-title-row">
+              <h4>Attached Sources</h4>
+              <button class="btn-icon" id="btn-refresh-sources" title="Refresh Sources">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                  <path d="M3 3v5h5"/>
+                  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                  <path d="M16 21h5v-5"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="sources-list" id="sources-list">
+              <div class="empty-state-card">
+                <span>Select a notebook to view sources</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: ARTIFACT STUDIO -->
+        <div class="tab-content" id="tab-artifacts">
+          <div class="inspector-section">
+            <h4>Generate AI Artifacts</h4>
+            <p class="section-desc">Create deep synthesis artifacts from your notebook's collective sources.</p>
+
+            <div class="artifacts-grid">
+              <div class="artifact-card" data-type="report">
+                <div class="artifact-icon">📄</div>
+                <div class="artifact-info">
+                  <h5>Executive Briefing</h5>
+                  <p>Comprehensive report document</p>
+                </div>
+                <div class="artifact-actions">
+                  <button class="btn btn-primary btn-xs btn-gen" data-type="report">Generate</button>
+                  <button class="btn btn-secondary btn-xs btn-dl" data-type="report" title="Download">⬇</button>
+                </div>
+              </div>
+
+              <div class="artifact-card" data-type="audio">
+                <div class="artifact-icon">🎙️</div>
+                <div class="artifact-info">
+                  <h5>Audio Overview</h5>
+                  <p>Deep-dive podcast discussion</p>
+                </div>
+                <div class="artifact-actions">
+                  <button class="btn btn-primary btn-xs btn-gen" data-type="audio">Generate</button>
+                  <button class="btn btn-secondary btn-xs btn-dl" data-type="audio" title="Download">⬇</button>
+                </div>
+              </div>
+
+              <div class="artifact-card" data-type="slides">
+                <div class="artifact-icon">📊</div>
+                <div class="artifact-info">
+                  <h5>Slide Deck</h5>
+                  <p>Visual presentation slides</p>
+                </div>
+                <div class="artifact-actions">
+                  <button class="btn btn-primary btn-xs btn-gen" data-type="slides">Generate</button>
+                  <button class="btn btn-secondary btn-xs btn-dl" data-type="slides" title="Download">⬇</button>
+                </div>
+              </div>
+
+              <div class="artifact-card" data-type="quiz">
+                <div class="artifact-icon">🎯</div>
+                <div class="artifact-info">
+                  <h5>Study Quiz</h5>
+                  <p>Interactive knowledge check</p>
+                </div>
+                <div class="artifact-actions">
+                  <button class="btn btn-primary btn-xs btn-gen" data-type="quiz">Generate</button>
+                  <button class="btn btn-secondary btn-xs btn-dl" data-type="quiz" title="Download">⬇</button>
+                </div>
+              </div>
+
+              <div class="artifact-card" data-type="flashcards">
+                <div class="artifact-icon">🗂️</div>
+                <div class="artifact-info">
+                  <h5>Flashcards</h5>
+                  <p>Key term revision cards</p>
+                </div>
+                <div class="artifact-actions">
+                  <button class="btn btn-primary btn-xs btn-gen" data-type="flashcards">Generate</button>
+                  <button class="btn btn-secondary btn-xs btn-dl" data-type="flashcards" title="Download">⬇</button>
+                </div>
+              </div>
+
+              <div class="artifact-card" data-type="mindmap">
+                <div class="artifact-icon">🧠</div>
+                <div class="artifact-info">
+                  <h5>Mind Map</h5>
+                  <p>Concept graph visualization</p>
+                </div>
+                <div class="artifact-actions">
+                  <button class="btn btn-primary btn-xs btn-gen" data-type="mindmap">Generate</button>
+                  <button class="btn btn-secondary btn-xs btn-dl" data-type="mindmap" title="Download">⬇</button>
+                </div>
+              </div>
+
+              <div class="artifact-card" data-type="infographic">
+                <div class="artifact-icon">🖼️</div>
+                <div class="artifact-info">
+                  <h5>Infographic</h5>
+                  <p>Visual structured layout</p>
+                </div>
+                <div class="artifact-actions">
+                  <button class="btn btn-primary btn-xs btn-gen" data-type="infographic">Generate</button>
+                  <button class="btn btn-secondary btn-xs btn-dl" data-type="infographic" title="Download">⬇</button>
+                </div>
+              </div>
+
+              <div class="artifact-card" data-type="data_table">
+                <div class="artifact-icon">📋</div>
+                <div class="artifact-info">
+                  <h5>Data Table</h5>
+                  <p>Structured CSV/Table data</p>
+                </div>
+                <div class="artifact-actions">
+                  <button class="btn btn-primary btn-xs btn-gen" data-type="data_table">Generate</button>
+                  <button class="btn btn-secondary btn-xs btn-dl" data-type="data_table" title="Download">⬇</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: DOWNLOADS & OUTPUTS -->
+        <div class="tab-content" id="tab-downloads">
+          <div class="inspector-section">
+            <div class="section-title-row">
+              <h4>Exported Files</h4>
+              <button class="btn-icon" id="btn-refresh-outputs" title="Refresh Files">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                  <path d="M3 3v5h5"/>
+                  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                  <path d="M16 21h5v-5"/>
+                </svg>
+              </button>
+            </div>
+            <p class="section-desc">Locally stored files in your project's <code>outputs/</code> folder.</p>
+
+            <div class="outputs-list" id="outputs-list">
+              <div class="loading-placeholder">Scanning output files...</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- MODALS -->
+
+  <!-- Create Notebook Modal -->
+  <div class="modal-backdrop" id="modal-create-nb">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3>Create New Notebook</h3>
+        <button class="btn-icon modal-close" data-close="modal-create-nb">&times;</button>
+      </div>
+      <form id="form-create-nb">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="new-nb-title">Notebook Title</label>
+            <input type="text" id="new-nb-title" class="form-control" placeholder="e.g., Quantum Computing Research" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary modal-close" data-close="modal-create-nb">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Notebook</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Rename Notebook Modal -->
+  <div class="modal-backdrop" id="modal-rename-nb">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3>Rename Notebook</h3>
+        <button class="btn-icon modal-close" data-close="modal-rename-nb">&times;</button>
+      </div>
+      <form id="form-rename-nb">
+        <div class="modal-body">
+          <input type="hidden" id="rename-current-name">
+          <div class="form-group">
+            <label for="rename-new-title">New Notebook Title</label>
+            <input type="text" id="rename-new-title" class="form-control" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary modal-close" data-close="modal-rename-nb">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- WhatsApp QR Code Connect & Simulator Modal -->
+  <div class="modal-backdrop" id="modal-whatsapp-qr">
+    <div class="modal-dialog modal-dialog-wide">
+      <div class="modal-header">
+        <div class="modal-title-with-icon">
+          <span class="wa-header-icon">💬</span>
+          <div>
+            <h3>WhatsApp Assistant Integration</h3>
+            <p class="modal-subtitle">Control NotebookLM from WhatsApp on your phone or test with the Live Simulator</p>
+          </div>
+        </div>
+        <button class="btn-icon modal-close" data-close="modal-whatsapp-qr">&times;</button>
+      </div>
+
+      <!-- Modal Tab Nav -->
+      <div class="wa-modal-tabs">
+        <button class="wa-tab-btn active" id="btn-tab-wa-qr" onclick="switchWaTab('qr')">
+          <span>📱 Real Phone & QR Code</span>
+        </button>
+        <button class="wa-tab-btn" id="btn-tab-wa-sim" onclick="switchWaTab('sim')">
+          <span>💬 Live WhatsApp Simulator (Instant Test)</span>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- TAB 1: QR & Live Phone Setup -->
+        <div class="wa-tab-pane active" id="pane-wa-qr">
+          <div class="wa-connect-grid">
+            <!-- QR Code Side -->
+            <div class="wa-qr-container">
+              <div class="wa-qr-box" id="wa-qr-box">
+                <div class="loading-placeholder">Generating QR code...</div>
+              </div>
+              <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-block" id="btn-wa-direct-link">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zm.01 1.67c2.2 0 4.26.86 5.82 2.42a8.225 8.225 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.24 8.24-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.196 8.196 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24zm4.52 11.66c-.25-.13-1.47-.72-1.7-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.06-.39-2.03-1.25-.75-.67-1.26-1.5-1.41-1.75-.15-.25-.02-.39.11-.51.11-.11.25-.29.38-.44.13-.14.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.13-.56-1.35-.77-1.85-.2-.49-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1 0 1.24.9 2.44 1.03 2.61.13.17 1.77 2.7 4.29 3.78.6.26 1.07.41 1.43.53.6.19 1.15.16 1.58.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.15-1.18-.06-.1-.23-.17-.48-.29z"/>
+                </svg>
+                <span>Open in WhatsApp</span>
+              </a>
+            </div>
+
+            <!-- Instructions & Customization Side -->
+            <div class="wa-details-side">
+              <div class="wa-step-card">
+                <div class="step-num">1</div>
+                <div class="step-desc">
+                  <strong>Scan QR with phone camera or WhatsApp</strong>
+                  <span>Opens WhatsApp chat with prefilled NotebookLM prompt.</span>
+                </div>
+              </div>
+              <div class="wa-step-card">
+                <div class="step-num">2</div>
+                <div class="step-desc">
+                  <strong>Live Phone Setup (Meta Cloud Webhook)</strong>
+                  <span>Meta needs a public webhook URL to forward messages to your PC.</span>
+                </div>
+              </div>
+
+              <!-- Tunnel & Cloud API Setup Alert -->
+              <div class="wa-cloud-setup-info">
+                <div class="info-title">🌐 How Real Phone WhatsApp Connects:</div>
+                <ol class="setup-steps-list">
+                  <li>Start public tunnel: <code>npx -y localtunnel --port 8000</code> or <code>ngrok http 8000</code></li>
+                  <li>In <a href="https://developers.facebook.com" target="_blank">Meta Developer Portal</a> -> WhatsApp -> Configuration:
+                    <ul>
+                      <li>Callback URL: <code>https://&lt;your-tunnel-url&gt;/webhook/whatsapp</code></li>
+                      <li>Verify Token: <code>notebooklm_verify_token</code></li>
+                    </ul>
+                  </li>
+                  <li>Add <code>WHATSAPP_TOKEN</code> and <code>WHATSAPP_PHONE_NUMBER_ID</code> to your <code>.env</code> file.</li>
+                </ol>
+              </div>
+
+              <div class="wa-customizer">
+                <div class="form-group">
+                  <label for="wa-phone-input">Bot WhatsApp Phone Number</label>
+                  <input type="text" id="wa-phone-input" class="form-control" placeholder="e.g. +1 555 123 4567 or leave blank">
+                </div>
+                <div class="form-group">
+                  <label for="wa-prefill-select">Starting Message Prompt</label>
+                  <select id="wa-prefill-select" class="form-control">
+                    <option value="Hi">👋 "Hi" (Intro & Welcome Menu)</option>
+                    <option value="Show my notebooks">📚 "Show my notebooks"</option>
+                    <option value="Help">💡 "Help" (Command Guide)</option>
+                    <option value="Summarize active notebook">✨ "Summarize active notebook"</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: Live WhatsApp Simulator (Instant Testing) -->
+        <div class="wa-tab-pane" id="pane-wa-sim" style="display: none;">
+          <div class="wa-simulator-box">
+            <div class="wa-phone-mockup">
+              <!-- Phone Header -->
+              <div class="wa-phone-header">
+                <div class="wa-avatar">🤖</div>
+                <div class="wa-user-info">
+                  <strong>NotebookLM Assistant</strong>
+                  <span class="wa-status-online">● Online · WhatsApp Business</span>
+                </div>
+                <div class="wa-phone-badges">
+                  <span class="badge-pill">Mock Multi-User (+15551002001)</span>
+                </div>
+              </div>
+
+              <!-- Phone Chat Feed -->
+              <div class="wa-phone-messages" id="wa-sim-messages">
+                <div class="wa-bubble wa-bubble-incoming">
+                  <div class="wa-bubble-text">
+                    👋 *Welcome to NotebookLM AI Assistant!*<br><br>
+                    You can manage notebooks and chat with your sources directly over WhatsApp.<br><br>
+                    Try clicking any quick action below or typing a message!
+                  </div>
+                  <span class="wa-msg-time">Just now</span>
+                </div>
+              </div>
+
+              <!-- Quick Command Chips -->
+              <div class="wa-quick-chips">
+                <button type="button" class="wa-chip" onclick="sendSimWhatsApp('Hi')">👋 Hi</button>
+                <button type="button" class="wa-chip" onclick="sendSimWhatsApp('Show my notebooks')">📚 Show my notebooks</button>
+                <button type="button" class="wa-chip" onclick="sendSimWhatsApp('Create notebook WhatsApp AI Lab')">➕ Create notebook</button>
+                <button type="button" class="wa-chip" onclick="sendSimWhatsApp('Help')">💡 Help</button>
+              </div>
+
+              <!-- Phone Input Bar -->
+              <form class="wa-phone-input-bar" id="wa-sim-form" onsubmit="event.preventDefault(); submitSimWhatsApp();">
+                <input type="text" id="wa-sim-input" placeholder="Type a WhatsApp command (e.g., 'Show my notebooks')..." autocomplete="off">
+                <button type="submit" class="btn btn-whatsapp btn-icon" id="btn-wa-sim-send" title="Send WhatsApp Message">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                  </svg>
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary modal-close" data-close="modal-whatsapp-qr">Close</button>
+        <button type="button" class="btn btn-primary" id="btn-refresh-wa-qr">Update QR Code</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container for Notifications -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="/static/app.js?v=3.0"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+# Environment
+.env
+.env.local
+*.pyc
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual Environment
+venv/
+ENV/
+env/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Project
+outputs/
+sources/
+*.log
+.DS_Store
+
+# Dependencies
+dist/
+build/
+*.egg-info/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Testing & Cache
+.pytest_cache/
+
+# WhatsApp Bridge (dependencies, live auth credentials, runtime status)
+whatsapp_bridge/node_modules/
+whatsapp_bridge/auth_info_baileys/
+whatsapp_bridge/status.json
